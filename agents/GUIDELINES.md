@@ -27,16 +27,15 @@ change works against those, it needs a strong reason.
 
 ### Choosing the GUI library
 
-- [egui](https://github.com/emilk/egui), through eframe, is the default
-  and what the app template is built on. It is immediate mode and
-  mature: a good fit for tools, utilities, viewers and dashboards.
-- [smudge](https://github.com/QaidVoid/smudge) is designed for
-  general-purpose apps: a retained widget tree, fine-grained reactive
-  signals, and repainting only what changed, which keeps an idle app
-  idle. Prefer it for conventional desktop apps with many views, forms
-  or documents. It is still in development: its API changes without
-  notice and it is not on crates.io yet, so check its state and agree on
-  it with the maintainer before starting an app on it.
+- [smudge](https://github.com/QaidVoid/smudge) is the default and what
+  the app template is built on. It has a retained widget tree and
+  fine-grained reactive signals, and repaints only what changed, which
+  keeps an idle app idle. It is young: minor versions still change the
+  API, and its `docs/reference/limits.md` lists what is missing.
+- [egui](https://github.com/emilk/egui), through eframe, is the
+  alternative. It is immediate mode and mature: a good fit for tools
+  that redraw all the time, or that need something smudge lacks.
+  `scripts/bootstrap.sh --egui` starts an app on it.
 
 Pick one per app at the start; do not mix them.
 
@@ -105,6 +104,24 @@ version and the changelog groups, so pick them carefully:
 - Scripts are POSIX `sh` (`#!/bin/sh`), never bash. They must pass
   `shellcheck -s sh`.
 
+### smudge apps
+
+- Follow smudge's own patterns: state in signals, views derived from
+  them, and no work on the UI thread that could block a frame.
+- Keep smudge's default features off and enable only what the app uses.
+- The CPU renderer is the default and needs no graphics driver. Turn on
+  the `gpu` feature only when the app needs it, and choose
+  `RendererChoice::Auto`, which falls back to the CPU renderer on a host
+  without a real GPU.
+- Read smudge's changelog before moving to a new minor version, since
+  those break the API. Make the move a change of its own.
+- `cargo smudge dev` patches the running app on save, on x86-64 Linux. It
+  needs a `cargo-smudge` of the same version as the `smudge` dependency.
+- Keep the `--smoke` flag working: it must draw a frame and exit 0. CI
+  and the release pipeline launch every build with it.
+- Test views with smudge's headless harness, which runs the same frame
+  pipeline a window does.
+
 ### egui apps
 
 - Keep state and logic apart from drawing. Logic lives in plain types
@@ -120,20 +137,6 @@ version and the changelog groups, so pick them carefully:
   enable only what the app uses.
 - Keep the `--smoke` flag working. CI and the release pipeline launch
   every build with it to prove the app opens a window and draws.
-
-### smudge apps
-
-- The template is built on egui. A smudge app starts from it and
-  replaces `src/` and the eframe dependency; everything else stays,
-  including the `--smoke` flag, which must draw a frame and exit 0.
-- Until smudge is on crates.io, depend on it by git, pinned to a commit
-  with `rev`. Move the pin deliberately, one change at a time, and read
-  smudge's commits since the last pin first, since its API breaks
-  without notice. Switch to crates.io once it is published.
-- Follow smudge's own patterns: state in signals, views derived from
-  them, and no work on the UI thread that could block a frame.
-- Test views with smudge's headless harness, which runs the same frame
-  pipeline a window does.
 
 ## Dependencies
 
@@ -152,7 +155,7 @@ version and the changelog groups, so pick them carefully:
 - Prefer pure-Rust crates. A crate that links a C library adds a system
   dependency on every platform.
 - No git dependencies and no `[patch]` sections. Releases build from
-  crates.io. The one exception is smudge, until it is published.
+  crates.io.
 
 ## Tests
 
@@ -262,7 +265,7 @@ changing it. The `app-icon` skill covers the design rules.
 |   `-- icons/           PNG sizes, generated
 |-- packaging/
 |   |-- linux/app.desktop
-|   |-- appimage/deploy.env  the GL choice and DEPLOY_* variables
+|   |-- appimage/deploy.env  optional: GL choice, DEPLOY_* variables
 |   `-- macos/Info.plist
 |-- docs/                VitePress site
 |-- scripts/             shared, except bootstrap.sh in the template
