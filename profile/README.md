@@ -14,8 +14,8 @@ It builds lightweight native desktop apps: original ones, and
 alternatives to heavyweight apps, Electron apps in particular.
 
 Every app here is a single Rust binary drawn with
-[egui](https://github.com/emilk/egui) or
-[smudge](https://github.com/QaidVoid/smudge). It starts in a blink, stays
+[smudge](https://github.com/QaidVoid/smudge) or
+[egui](https://github.com/emilk/egui). It starts in a blink, stays
 small in memory, and runs the same on Linux, macOS and Windows.
 
 ## Getting an app

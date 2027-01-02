@@ -185,13 +185,14 @@ back to extract and run. Do not install Mesa in a test container: on
 Alpine, `xvfb-run` pulls in `mesa-gl`, so the host ends up with a GL
 stack of its own.
 
-## Rust and egui
+## Rust, smudge and egui
 
+- A smudge app drawing with its CPU renderer needs no GL and opens no
+  display library, so the template gives it no `deploy.env`.
 - egui draws through glow, so the image needs the whole GL stack: keep
-  the template's `DEPLOY_OPENGL=1` in `packaging/appimage/deploy.env`.
-  A smudge app drawing with its CPU renderer does not need it, but
-  carrying it does no harm.
-- The build host needs the winit libraries: `wayland`, `libxkbcommon`,
+  the `DEPLOY_OPENGL=1` that `scripts/bootstrap.sh --egui` puts in
+  `packaging/appimage/deploy.env`.
+- For an egui app the build host needs the winit libraries: `wayland`, `libxkbcommon`,
   `libxkbcommon-x11`, `libx11`, `libxcursor`, `libxi` and `libxrandr`.
   quick-sharun's strace mode finds the ones winit opens by name.
 - A dependency that runs an external helper, such as a file dialog
